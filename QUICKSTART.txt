@@ -1,0 +1,133 @@
+
+HUMAN RISK MANAGEMENT PLATFORM - QUICK START GUIDE
+===================================================
+
+1. PREREQUISITES
+   - Node.js 18+ and npm
+   - Python 3.10+
+   - Docker and Docker Compose
+   - MongoDB 6.0+
+   - Redis 7.0+
+   - Git
+
+2. CLONE AND SETUP
+   ```bash
+   git clone https://github.com/your-org/hrm-platform.git
+   cd hrm-platform
+
+   # Copy environment variables
+   cp .env.example .env
+   # Edit .env with your configuration
+
+   # Install dependencies
+   cd backend && npm install
+   cd ../frontend && npm install
+   cd ../ml-service && pip install -r requirements.txt
+   ```
+
+3. DATABASE SETUP
+   ```bash
+   # Start MongoDB
+   docker run -d -p 27017:27017 --name mongodb mongo:6.0
+
+   # Start Redis
+   docker run -d -p 6379:6379 --name redis redis:7-alpine
+
+   # Run database migrations
+   cd backend && npm run migrate
+   ```
+
+4. START SERVICES (Development)
+   ```bash
+   # Terminal 1 - Backend
+   cd backend
+   npm run dev
+
+   # Terminal 2 - Frontend
+   cd frontend
+   npm start
+
+   # Terminal 3 - ML Service
+   cd ml-service
+   python app.py
+
+   # Terminal 4 - Worker (optional)
+   cd backend
+   npm run worker
+   ```
+
+5. START WITH DOCKER COMPOSE (Easier)
+   ```bash
+   docker-compose up -d
+   ```
+
+   Access:
+   - Frontend: http://localhost:3000
+   - Backend API: http://localhost:5000
+   - ML Service: http://localhost:5001
+
+6. CREATE ADMIN USER
+   ```bash
+   cd backend
+   npm run create-admin
+   # Follow prompts to create admin account
+   ```
+
+7. TEST THE PLATFORM
+   - Login with admin credentials
+   - Navigate to Templates library
+   - Create a test campaign
+   - Add yourself as target user
+   - Launch campaign and check email
+
+8. PRODUCTION DEPLOYMENT
+
+   AWS ECS Deployment:
+   ```bash
+   # Build and push Docker images
+   ./scripts/build-and-push.sh
+
+   # Deploy to ECS
+   ./scripts/deploy-ecs.sh
+   ```
+
+   Kubernetes Deployment:
+   ```bash
+   # Apply configurations
+   kubectl apply -f k8s/
+
+   # Check deployment
+   kubectl get pods
+   kubectl get services
+   ```
+
+9. MONITORING
+   - CloudWatch Dashboard: https://console.aws.amazon.com/cloudwatch
+   - Application Logs: kubectl logs -f deployment/hrm-backend
+   - Health Check: curl http://localhost:5000/health
+
+10. TROUBLESHOOTING
+
+    Backend won't start:
+    - Check MongoDB connection
+    - Verify environment variables
+    - Check port availability
+
+    ML service errors:
+    - Ensure Python dependencies installed
+    - Check model files in data/models/
+    - Verify API keys for threat intelligence
+
+    Email not sending:
+    - Verify SMTP configuration
+    - Check firewall rules
+    - Enable "Less secure apps" or use app password
+
+11. NEXT STEPS
+    - Configure SSO integration
+    - Set up SIEM connector
+    - Import user directory
+    - Customize templates
+    - Configure compliance reports
+
+For detailed documentation, visit: https://docs.hrm-platform.com
